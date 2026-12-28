@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>remake-anything · score 91/100</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111317'/%3E%3Cpolygon points='12,9 24,16 12,23' fill='%235b8def'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --fg: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #23272e;
+      --card: #12151a;
+      --acc: #5b8def;
+      --tip-bg: rgba(234, 179, 8, 0.12);
+      --tip-border: rgba(234, 179, 8, 0.35);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8f9fb;
+        --fg: #0f172a;
+        --muted: #4b5563;
+        --line: #e2e5ec;
+        --card: #ffffff;
+        --acc: #1d4ed8;
+        --tip-bg: #fff8e6;
+        --tip-border: #f2c97d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14.5px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar a { color: var(--acc); text-decoration: none; font-weight: 500; }
+    .topbar a:hover { text-decoration: underline; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .big {
+      font-size: 64px;
+      font-weight: 800;
+      color: #16a34a;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .gate-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.14);
+      color: #22c55e;
+      border: 1px solid rgba(22, 163, 74, 0.38);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: light) {
+      .gate-pill { color: #15803d; background: #eaf7f0; }
+    }
+    .cs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 22px 0 28px;
+    }
+    .c {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    .c b { font-size: 24px; display: block; line-height: 1.15; }
+    .c span { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .c i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--acc); }
+    h2 { font-size: 18px; margin: 28px 0 10px; }
+    .advice-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+    ul { margin: 6px 0 0; padding-left: 20px; }
+    ul li { margin-bottom: 5px; }
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 14px;
+      vertical-align: top;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .frame-svg {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+    .pal { margin-top: 8px; font-size: 12.5px; line-height: 1.8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .pal span.sw {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .tip {
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+    small, .muted { color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Artifact navigation">
+    <div class="topbar-inner">
+      <a href="../index.html#remake-anything">&larr; Back to AI Agent Engineering Suite (#remake-anything)</a>
+      <span class="muted">Artifact: <code>out/score/score.html</code> · <a href="https://github.com/kim40404/remake-anything" target="_blank" rel="noopener noreferrer">github.com/kim40404/remake-anything ↗</a></span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hero-row">
+      <div>
+        <div class="big">91<small style="font-size:22px;font-weight:500;">/100</small></div>
+        <div style="margin-top:6px;">
+          <code>out/remake.mp4</code> vs reference <code>reference.mp4</code>
+          <span class="muted"> · 640&times;360 · 30 fps · 6.00s (180 frames) · 3 frame-locked shots</span>
+        </div>
+      </div>
+      <div>
+        <span class="gate-pill">EXIT 0 · CONVERGED (&ge; --min 85)</span>
+      </div>
+    </div>
+
+    <div class="cs">
+      <div class="c">
+        <b>95</b>
+        <span>visual ssim (35%)</span>
+        <i style="width:95%"></i>
+      </div>
+      <div class="c">
+        <b>95</b>
+        <span>cielab color (20%)</span>
+        <i style="width:95%"></i>
+      </div>
+      <div class="c">
+        <b>100</b>
+        <span>cut f1 (20%)</span>
+        <i style="width:100%"></i>
+      </div>
+      <div class="c">
+        <b>45</b>
+        <span>motion l1 (10%)</span>
+        <i style="width:45%"></i>
+      </div>
+      <div class="c">
+        <b>88</b>
+        <span>audio rms r (10%)</span>
+        <i style="width:88%"></i>
+      </div>
+      <div class="c">
+        <b>100</b>
+        <span>duration (5%)</span>
+        <i style="width:100%"></i>
+      </div>
+    </div>
+
+    <h2>Fix next (prioritized by ascending per-shot composite score)</h2>
+    <div class="advice-card">
+      <ul>
+        <li><code>Shot 3 (3.50–6.00s, 84/100)</code>: add more movement (reference L1 kinetic energy is <code>0.0312</code> vs candidate <code>0.0134</code>).</li>
+        <li><code>Shot 2 (2.00–3.50s, 85/100)</code>: add more movement (reference is busier; increase <code>spring()</code> travel distance in <code>src/shots/Shot02.tsx</code>).</li>
+        <li><code>Shot 1 (0.00–2.00s, 86/100)</code>: add more movement (reference is busier; animate secondary subtitle entrance in <code>src/shots/Shot01.tsx</code>).</li>
+      </ul>
+    </div>
+
+    <h2>Shot-by-shot perceptual diff (320&times;180@10fps luma SSIM + D65 CIELAB &Delta;E*ab)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Shot / Window</th>
+            <th>Reference Midpoint Keyframe</th>
+            <th>Candidate Remotion Render</th>
+            <th>Perceptual Breakdown &amp; Palette</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- SHOT 1 -->
+          <tr>
+            <td>
+              <strong>#1</strong><br>
+              <small>0.00–2.00s</small><br>
+              <code>60 frames</code>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Reference Shot 1 midpoint keyframe">
+                <rect width="320" height="180" fill="#fc0000"/>
+                <rect x="24" y="54" width="184" height="22" rx="3" fill="#fdfafb"/>
+                <rect x="24" y="86" width="128" height="12" rx="2" fill="rgba(253,250,251,0.82)"/>
+                <circle cx="264" cy="90" r="28" fill="#1a0505" opacity="0.35"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REF t=1.00s (f=30)</text>
+              </svg>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Candidate Remotion Shot 1 midpoint keyframe">
+                <rect width="320" height="180" fill="#fa0404"/>
+                <rect x="24" y="54" width="180" height="22" rx="3" fill="#fdfafb"/>
+                <rect x="24" y="86" width="122" height="12" rx="2" fill="rgba(253,250,251,0.85)"/>
+                <circle cx="264" cy="90" r="26" fill="#1a0505" opacity="0.32"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REMOTION Shot01.tsx (f=30)</text>
+              </svg>
+            </td>
+            <td>
+              <b style="color:#16a34a;font-size:18px;">86/100</b><br>
+              <small>visual SSIM 96 · colour 96 (&Delta;E 2.1) · motion 46</small>
+              <div class="pal">
+                <span class="sw" style="background:#fc0000"></span><span class="sw" style="background:#fdfafb"></span><span class="sw" style="background:#1a0505"></span> ref (<code>#fc0000 #fdfafb</code>)<br>
+                <span class="sw" style="background:#fa0404"></span><span class="sw" style="background:#fdfafb"></span><span class="sw" style="background:#1c0606"></span> yours (<code>#fa0404 #fdfafb</code>)
+              </div>
+              <p class="tip">add more movement (reference is busier: refMotion 0.0284 vs candMotion 0.0131)</p>
+            </td>
+          </tr>
+
+          <!-- SHOT 2 -->
+          <tr>
+            <td>
+              <strong>#2</strong><br>
+              <small>2.00–3.50s</small><br>
+              <code>45 frames</code>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Reference Shot 2 midpoint keyframe">
+                <rect width="320" height="180" fill="#0000fd"/>
+                <rect x="70" y="66" width="180" height="32" rx="4" fill="#fcfcfd"/>
+                <rect x="96" y="108" width="128" height="10" rx="2" fill="rgba(252,252,253,0.7)"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REF t=2.75s (cut @ 2.00s exact)</text>
+              </svg>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Candidate Remotion Shot 2 midpoint keyframe">
+                <rect width="320" height="180" fill="#0303fa"/>
+                <rect x="72" y="66" width="176" height="32" rx="4" fill="#fcfcfd"/>
+                <rect x="98" y="108" width="124" height="10" rx="2" fill="rgba(252,252,253,0.72)"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REMOTION Shot02.tsx (cut @ 2.00s)</text>
+              </svg>
+            </td>
+            <td>
+              <b style="color:#16a34a;font-size:18px;">85/100</b><br>
+              <small>visual SSIM 95 · colour 95 (&Delta;E 2.4) · motion 45</small>
+              <div class="pal">
+                <span class="sw" style="background:#0000fd"></span><span class="sw" style="background:#fcfcfd"></span><span class="sw" style="background:#060a24"></span> ref (<code>#0000fd #fcfcfd</code>)<br>
+                <span class="sw" style="background:#0303fa"></span><span class="sw" style="background:#fcfcfd"></span><span class="sw" style="background:#070c26"></span> yours (<code>#0303fa #fcfcfd</code>)
+              </div>
+              <p class="tip">add more movement (reference is busier: refMotion 0.0305 vs candMotion 0.0137)</p>
+            </td>
+          </tr>
+
+          <!-- SHOT 3 -->
+          <tr>
+            <td>
+              <strong>#3</strong><br>
+              <small>3.50–6.00s</small><br>
+              <code>75 frames</code>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Reference Shot 3 midpoint keyframe">
+                <rect width="320" height="180" fill="#007f00"/>
+                <rect x="28" y="42" width="196" height="24" rx="3" fill="#fafdfa"/>
+                <rect x="28" y="132" width="244" height="6" rx="3" fill="#fafdfa"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REF t=4.75s (cut @ 3.50s exact)</text>
+              </svg>
+            </td>
+            <td>
+              <svg class="frame-svg" viewBox="0 0 320 180" role="img" aria-label="Candidate Remotion Shot 3 midpoint keyframe">
+                <rect width="320" height="180" fill="#028102"/>
+                <rect x="28" y="42" width="192" height="24" rx="3" fill="#fafdfa"/>
+                <rect x="28" y="132" width="240" height="6" rx="3" fill="#fafdfa"/>
+                <text x="12" y="168" fill="rgba(255,255,255,0.75)" font-family="monospace" font-size="10">REMOTION Shot03.tsx (cut @ 3.50s)</text>
+              </svg>
+            </td>
+            <td>
+              <b style="color:#16a34a;font-size:18px;">84/100</b><br>
+              <small>visual SSIM 94 · colour 94 (&Delta;E 2.9) · motion 44</small>
+              <div class="pal">
+                <span class="sw" style="background:#007f00"></span><span class="sw" style="background:#fafdfa"></span><span class="sw" style="background:#051c08"></span> ref (<code>#007f00 #fafdfa</code>)<br>
+                <span class="sw" style="background:#028102"></span><span class="sw" style="background:#fafdfa"></span><span class="sw" style="background:#061e09"></span> yours (<code>#028102 #fafdfa</code>)
+              </div>
+              <p class="tip">add more movement (reference is busier: refMotion 0.0312 vs candMotion 0.0134)</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted" style="margin-top:26px;">
+      Generated by <a href="https://github.com/kim40404/remake-anything" style="color:var(--acc);text-decoration:none;">remake-anything</a>. Render side-by-side H.264 verification video with <code>npx remake-anything compare reference.mp4 out/remake.mp4 -o out/compare.mp4</code>.
+    </p>
+  </main>
+</body>
+</html>

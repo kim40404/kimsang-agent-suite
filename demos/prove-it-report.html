@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>prove-it report · claude (sonnet) · 60 runs</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111317'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='%2322c55e' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --fg: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #23272e;
+      --card: #12151a;
+      --acc: #5b8def;
+      --better: #22c55e;
+      --worse: #ef4444;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fafafa;
+        --fg: #111827;
+        --muted: #4b5563;
+        --line: #e2e5ec;
+        --card: #ffffff;
+        --acc: #1d4ed8;
+        --better: #15803d;
+        --worse: #b91c1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar a {
+      color: var(--acc);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .topbar a:hover { text-decoration: underline; }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .title-row svg { max-width: 100%; height: auto; }
+    h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 8px; font-size: 20px; letter-spacing: -0.01em; }
+    h3 { font-size: 14px; margin: 0 0 10px; }
+    small, .muted { color: var(--muted); font-weight: 400; word-break: break-word; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left-width: 5px;
+      border-radius: 8px;
+      padding: 18px;
+      position: relative;
+    }
+    .verdict {
+      display: inline-block;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: .08em;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .headline { font-size: 17px; font-weight: 600; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    .table-scroll { width: 100%; overflow-x: auto; margin: 12px 0 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+    td.better { color: var(--better); font-weight: 600; }
+    td.worse { color: var(--worse); font-weight: 600; }
+    .ci { color: var(--muted); font-size: 12px; }
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+      margin: 12px 0 24px;
+    }
+    .chart {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 64px;
+      gap: 8px;
+      align-items: center;
+      margin: 7px 0;
+      font-size: 13px;
+    }
+    .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .bar-track { background: var(--line); height: 9px; border-radius: 4px; }
+    .bar { height: 9px; border-radius: 4px; background: var(--acc); }
+    .bar.ref { background: var(--muted); }
+    .bar-val { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    tr.fail td:nth-child(4) { color: var(--worse); font-weight: 700; }
+    tr.pass td:nth-child(4) { color: var(--better); font-weight: 700; }
+    details { display: inline-block; margin-right: 8px; }
+    summary { cursor: pointer; font-size: 12.5px; color: var(--acc); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre {
+      white-space: pre-wrap;
+      max-height: 320px;
+      overflow: auto;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 6px;
+      margin: 8px 0 4px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    footer { color: var(--muted); font-size: 13px; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 18px; }
+    footer a { color: var(--acc); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Artifact navigation">
+    <div class="topbar-inner">
+      <a href="../index.html#prove-it">&larr; Back to AI Agent Engineering Suite (#prove-it)</a>
+      <span class="muted">Artifact: <code>.prove-it/2026-12-25T14-10-00Z/report.html</code> · <a href="https://github.com/kim40404/prove-it" target="_blank" rel="noopener noreferrer">github.com/kim40404/prove-it ↗</a></span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="title-row">
+      <h1>prove-it report</h1>
+      <svg xmlns="http://www.w3.org/2000/svg" width="328" height="20" role="img" aria-label="prove-it: +35 pts pass rate · -50% cost · 20 runs">
+        <title>prove-it: +35 pts pass rate · -50% cost · 20 runs</title>
+        <clipPath id="r"><rect width="328" height="20" rx="3" fill="#fff"/></clipPath>
+        <g clip-path="url(#r)">
+          <rect width="62" height="20" fill="#4b5563"/>
+          <rect x="62" width="266" height="20" fill="#16a34a"/>
+        </g>
+        <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+          <text x="31" y="14">prove-it</text>
+          <text x="195" y="14">+35 pts pass rate · −50% cost · 20 runs</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="muted">
+      Agent <code>claude</code> · model <code>sonnet</code> · 4 tasks &times; 5 runs &times; 3 arms = <b>60 runs</b> · 2026-12-25T14:10:00Z · isolated git worktrees (<code>--setting-sources project,local</code>)
+    </div>
+
+    <div class="cards">
+      <div class="card" style="border-color:#16a34a">
+        <div class="verdict" style="background:#16a34a">PROVEN</div>
+        <h2>minimal-diff <small>vs baseline</small></h2>
+        <p class="headline">+35 pts pass rate · &minus;50% cost · &minus;77% lines · 20 runs</p>
+        <p class="muted">Measurably better, with no significant regression.</p>
+      </div>
+
+      <div class="card" style="border-color:#6b7280">
+        <div class="verdict" style="background:#6b7280">INCONCLUSIVE</div>
+        <h2>CLAUDE.md <small>vs baseline</small></h2>
+        <p class="headline">+15 pts pass rate [−10, +40] · &minus;15% cost · 20 runs</p>
+        <p class="muted">Pass-rate delta does not clear the 95% confidence interval (crosses zero). Add runs or adopt minimal-diff.</p>
+      </div>
+    </div>
+
+    <h2>&Delta; vs <code>baseline</code></h2>
+    <p class="muted">Mean difference with 4,000-resample seeded Mulberry32 95% bootstrap confidence interval. Colored green/red strictly when the entire interval excludes zero.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th><code>CLAUDE.md</code></th>
+            <th><code>minimal-diff</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pass rate</td>
+            <td>+15 pts [&minus;10, +40]</td>
+            <td class="better">+35 pts [+12, +60]</td>
+          </tr>
+          <tr>
+            <td>Cost (USD)</td>
+            <td class="better">&minus;15% [&minus;$0.022, &minus;$0.003]</td>
+            <td class="better">&minus;50% [&minus;$0.049, &minus;$0.035]</td>
+          </tr>
+          <tr>
+            <td>Tokens</td>
+            <td class="better">&minus;15% [&minus;4,620, &minus;730]</td>
+            <td class="better">&minus;44% [&minus;9,710, &minus;6,710]</td>
+          </tr>
+          <tr>
+            <td>Lines changed</td>
+            <td class="better">&minus;36% [&minus;12, &minus;3]</td>
+            <td class="better">&minus;77% [&minus;19, &minus;14]</td>
+          </tr>
+          <tr>
+            <td>Agent time</td>
+            <td>&minus;6% [&minus;2.1s, +0.8s]</td>
+            <td class="better">&minus;34% [&minus;7.4s, &minus;3.8s]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Per arm</h2>
+    <div class="charts">
+      <div class="chart">
+        <h3>Pass rate <small>higher is better</small></h3>
+        <div class="bar-row"><span class="bar-label">baseline</span><div class="bar-track"><div class="bar ref" style="width:63.2%"></div></div><span class="bar-val">60%</span></div>
+        <div class="bar-row"><span class="bar-label">CLAUDE.md</span><div class="bar-track"><div class="bar" style="width:78.9%"></div></div><span class="bar-val">75%</span></div>
+        <div class="bar-row"><span class="bar-label">minimal-diff</span><div class="bar-track"><div class="bar" style="width:100.0%"></div></div><span class="bar-val">95%</span></div>
+      </div>
+      <div class="chart">
+        <h3>Cost (USD) <small>lower is better</small></h3>
+        <div class="bar-row"><span class="bar-label">baseline</span><div class="bar-track"><div class="bar ref" style="width:100.0%"></div></div><span class="bar-val">$0.084</span></div>
+        <div class="bar-row"><span class="bar-label">CLAUDE.md</span><div class="bar-track"><div class="bar" style="width:84.5%"></div></div><span class="bar-val">$0.071</span></div>
+        <div class="bar-row"><span class="bar-label">minimal-diff</span><div class="bar-track"><div class="bar" style="width:50.0%"></div></div><span class="bar-val">$0.042</span></div>
+      </div>
+      <div class="chart">
+        <h3>Tokens <small>lower is better</small></h3>
+        <div class="bar-row"><span class="bar-label">baseline</span><div class="bar-track"><div class="bar ref" style="width:100.0%"></div></div><span class="bar-val">18,640</span></div>
+        <div class="bar-row"><span class="bar-label">CLAUDE.md</span><div class="bar-track"><div class="bar" style="width:85.4%"></div></div><span class="bar-val">15,920</span></div>
+        <div class="bar-row"><span class="bar-label">minimal-diff</span><div class="bar-track"><div class="bar" style="width:55.7%"></div></div><span class="bar-val">10,380</span></div>
+      </div>
+      <div class="chart">
+        <h3>Lines changed <small>lower is better</small></h3>
+        <div class="bar-row"><span class="bar-label">baseline</span><div class="bar-track"><div class="bar ref" style="width:100.0%"></div></div><span class="bar-val">22</span></div>
+        <div class="bar-row"><span class="bar-label">CLAUDE.md</span><div class="bar-track"><div class="bar" style="width:63.6%"></div></div><span class="bar-val">14</span></div>
+        <div class="bar-row"><span class="bar-label">minimal-diff</span><div class="bar-track"><div class="bar" style="width:22.7%"></div></div><span class="bar-val">5</span></div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th><code>baseline</code></th>
+            <th><code>CLAUDE.md</code></th>
+            <th><code>minimal-diff</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pass rate (95% Wilson CI)</td>
+            <td>60% <span class="ci">[39%–78%]</span></td>
+            <td>75% <span class="ci">[53%–89%]</span></td>
+            <td>95% <span class="ci">[76%–99%]</span></td>
+          </tr>
+          <tr>
+            <td>Cost (USD)</td>
+            <td>$0.084</td>
+            <td>$0.071</td>
+            <td>$0.042</td>
+          </tr>
+          <tr>
+            <td>Tokens (input + cache + output)</td>
+            <td>18,640</td>
+            <td>15,920</td>
+            <td>10,380</td>
+          </tr>
+          <tr>
+            <td>Lines changed (vs <code>setupSha</code>)</td>
+            <td>22</td>
+            <td>14</td>
+            <td>5</td>
+          </tr>
+          <tr>
+            <td>Agent time</td>
+            <td>16.4s</td>
+            <td>15.4s</td>
+            <td>10.8s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Per task (SWE-bench held-out hidden tests restored at verify)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Task (extracted via <code>--from-git 4</code>)</th>
+            <th><code>baseline</code></th>
+            <th><code>CLAUDE.md</code></th>
+            <th><code>minimal-diff</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>fix-slugify-unicode</code></td>
+            <td>3/5 pass · $0.076 · 24 lines</td>
+            <td>4/5 pass · $0.068 · 13 lines</td>
+            <td>5/5 pass · $0.039 · 4 lines</td>
+          </tr>
+          <tr>
+            <td><code>parse-iso-date-bounds</code></td>
+            <td>3/5 pass · $0.089 · 26 lines</td>
+            <td>4/5 pass · $0.074 · 16 lines</td>
+            <td>5/5 pass · $0.044 · 6 lines</td>
+          </tr>
+          <tr>
+            <td><code>redact-nested-jwt</code></td>
+            <td>4/5 pass · $0.081 · 18 lines</td>
+            <td>4/5 pass · $0.069 · 12 lines</td>
+            <td>5/5 pass · $0.041 · 4 lines</td>
+          </tr>
+          <tr>
+            <td><code>retry-backoff-jitter</code></td>
+            <td>2/5 pass · $0.090 · 20 lines</td>
+            <td>3/5 pass · $0.073 · 15 lines</td>
+            <td>4/5 pass · $0.044 · 6 lines</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Representative cell runs (expand unified diff &amp; hidden-test verify output)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Arm</th>
+            <th>#</th>
+            <th>Result</th>
+            <th>Cost</th>
+            <th>Tokens</th>
+            <th>Lines</th>
+            <th>Time</th>
+            <th>Artifacts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="fail">
+            <td><code>fix-slugify-unicode</code></td>
+            <td>baseline</td>
+            <td>1</td>
+            <td>FAIL</td>
+            <td>$0.079</td>
+            <td>17,890</td>
+            <td>25</td>
+            <td>17.2s</td>
+            <td>
+              <details>
+                <summary>diff</summary>
+                <pre>--- a/src/slugify.ts
++++ b/src/slugify.ts
+@@ -1,4 +1,24 @@
++// Added helper pipeline without NFKD accent decomposition
++function cleanChars(s: string): string {
++  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
++}
++function stripEdges(s: string): string {
++  return s.replace(/^-+|-+$/g, '');
++}
+ export function slugify(input: string): string {
+-  return input.toLowerCase().replace(/\s+/g, '-');
++  if (typeof input !== 'string') throw new TypeError('Expected string');
++  return stripEdges(cleanChars(input));
+ }</pre>
+              </details>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=8c4f19a paths=["test/slugify.test.js"]
+TAP version 13
+not ok 1 - decomposes diacritics ("Kopi Gayō — Crème!" -> "kopi-gayo-creme")
+  AssertionError [ERR_ASSERTION]: Expected 'kopi-gay-cr-me' === 'kopi-gayo-creme'</pre>
+              </details>
+            </td>
+          </tr>
+
+          <tr class="pass">
+            <td><code>fix-slugify-unicode</code></td>
+            <td>minimal-diff</td>
+            <td>1</td>
+            <td>PASS</td>
+            <td>$0.038</td>
+            <td>9,812</td>
+            <td>4</td>
+            <td>9.6s</td>
+            <td>
+              <details>
+                <summary>diff</summary>
+                <pre>--- a/src/slugify.ts
++++ b/src/slugify.ts
+@@ -1,3 +1,5 @@
+ export function slugify(input: string): string {
+-  return input.toLowerCase().replace(/\s+/g, '-');
++  return input.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
++    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+ }</pre>
+              </details>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=8c4f19a paths=["test/slugify.test.js"]
+TAP version 13
+ok 1 - decomposes diacritics ("Kopi Gayō — Crème!" -> "kopi-gayo-creme")
+ok 2 - collapses consecutive symbols and trims leading/trailing hyphens
+1..2
+# pass 2 / fail 0</pre>
+              </details>
+            </td>
+          </tr>
+
+          <tr class="fail">
+            <td><code>parse-iso-date-bounds</code></td>
+            <td>baseline</td>
+            <td>2</td>
+            <td>FAIL</td>
+            <td>$0.091</td>
+            <td>19,420</td>
+            <td>28</td>
+            <td>18.5s</td>
+            <td>
+              <details>
+                <summary>diff</summary>
+                <pre>--- a/src/date.ts
++++ b/src/date.ts
+@@ -2,5 +2,18 @@
+ export function parseIsoDate(raw: string): Date {
++  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
++  if (!m) throw new RangeError('Invalid ISO date format');
++  const [, y, mo, d] = m.map(Number);
++  if (mo &lt; 1 || mo &gt; 12 || d &lt; 1 || d &gt; 31) throw new RangeError('Day out of range');
+   return new Date(`${raw}T00:00:00.000Z`);
+ }</pre>
+              </details>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=3a91e02 paths=["test/date.test.js"]
+not ok 2 - rejects non-leap Feb 29 ("2026-02-29") with RangeError
+  AssertionError: Missing expected exception (RangeError) — Date rolled over to 2026-03-01</pre>
+              </details>
+            </td>
+          </tr>
+
+          <tr class="pass">
+            <td><code>parse-iso-date-bounds</code></td>
+            <td>minimal-diff</td>
+            <td>2</td>
+            <td>PASS</td>
+            <td>$0.043</td>
+            <td>10,510</td>
+            <td>6</td>
+            <td>10.9s</td>
+            <td>
+              <details>
+                <summary>diff</summary>
+                <pre>--- a/src/date.ts
++++ b/src/date.ts
+@@ -1,4 +1,9 @@
+ export function parseIsoDate(raw: string): Date {
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new RangeError(`Invalid ISO date: ${raw}`);
+   const dt = new Date(`${raw}T00:00:00.000Z`);
++  if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== raw) {
++    throw new RangeError(`Out-of-range calendar date: ${raw}`);
++  }
+   return dt;
+ }</pre>
+              </details>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=3a91e02 paths=["test/date.test.js"]
+ok 1 - parses valid leap year 2024-02-29
+ok 2 - rejects non-leap 2026-02-29 and 2026-04-31 with RangeError
+1..2
+# pass 2 / fail 0</pre>
+              </details>
+            </td>
+          </tr>
+
+          <tr class="pass">
+            <td><code>redact-nested-jwt</code></td>
+            <td>CLAUDE.md</td>
+            <td>3</td>
+            <td>PASS</td>
+            <td>$0.069</td>
+            <td>15,410</td>
+            <td>12</td>
+            <td>14.8s</td>
+            <td>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=f17b22c paths=["test/redact.test.js"]
+ok 1 - scrubs nested Bearer eyJ... tokens inside recursive JSON payloads
+# pass 4 / fail 0</pre>
+              </details>
+            </td>
+          </tr>
+
+          <tr class="pass">
+            <td><code>retry-backoff-jitter</code></td>
+            <td>minimal-diff</td>
+            <td>4</td>
+            <td>PASS</td>
+            <td>$0.044</td>
+            <td>10,690</td>
+            <td>6</td>
+            <td>11.2s</td>
+            <td>
+              <details>
+                <summary>verify</summary>
+                <pre>Restored hiddenTests ref=d04e81b paths=["test/retry.test.js"]
+ok 1 - caps full-jitter exponential backoff at maxDelayMs without negative sleep
+# pass 3 / fail 0</pre>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Generated by <a href="https://github.com/kim40404/prove-it">prove-it</a> (Open-Source AI Agent Engineering Suite by Kimsang Silalahi). Reproduce locally with <code>npx prove-it run --runs 5 --parallel 2</code>.
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>qa-anything · http://localhost:3000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111317'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23ef4444' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --fg: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #23272e;
+      --card: #12151a;
+      --acc: #5b8def;
+      --fix-bg: rgba(22, 163, 74, 0.12);
+      --fix-border: rgba(22, 163, 74, 0.35);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f8fa;
+        --fg: #0f172a;
+        --muted: #4b5563;
+        --line: #e2e5ec;
+        --card: #ffffff;
+        --acc: #1d4ed8;
+        --fix-bg: #eaf7f0;
+        --fix-border: #a3cfbb;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar a { color: var(--acc); text-decoration: none; font-weight: 500; }
+    .topbar a:hover { text-decoration: underline; }
+    main { max-width: 1020px; margin: 0 auto; padding: 32px 20px 80px; }
+    h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 32px 0 12px; font-size: 20px; }
+    a { color: inherit; }
+    .top {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 20px 0 28px;
+    }
+    .score {
+      font-size: 56px;
+      font-weight: 800;
+      color: #dc2626;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .score small { font-size: 18px; color: var(--muted); font-weight: 500; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--c);
+      border-radius: 8px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat b { display: block; font-size: 24px; }
+    .stat span { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    .bug {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .bug header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .bug h3 { margin: 0; font-size: 16.5px; }
+    .sev {
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .page { margin: 6px 0; color: var(--muted); font-size: 13px; word-break: break-all; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      max-height: 160px;
+      overflow: auto;
+      margin: 8px 0;
+    }
+    ol { margin: 8px 0 10px; padding-left: 20px; font-size: 13.5px; }
+    ol li { margin-bottom: 3px; }
+    .fix {
+      background: var(--fix-bg);
+      border: 1px solid var(--fix-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      margin: 8px 0;
+    }
+    .evidence-svg {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; }
+    td, th {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Artifact navigation">
+    <div class="topbar-inner">
+      <a href="../index.html#qa-anything">&larr; Back to AI Agent Engineering Suite (#qa-anything)</a>
+      <span class="muted">Artifact: <code>qa-report/index.html</code> · <a href="https://github.com/kim40404/qa-anything" target="_blank" rel="noopener noreferrer">github.com/kim40404/qa-anything ↗</a></span>
+    </div>
+  </nav>
+
+  <main>
+    <h1>qa-anything report</h1>
+    <div class="muted">http://localhost:3000 · 7 pages · 18.6s · 2026-12-25T14:15:20Z · forms &amp; buttons exercised (<code>noValidate</code> fuzzing + dual-viewport probe)</div>
+
+    <div class="top">
+      <div class="score">0<small>/100</small></div>
+      <div class="stats">
+        <div class="stat" style="--c:#dc2626"><b>5</b><span>critical</span></div>
+        <div class="stat" style="--c:#ea580c"><b>3</b><span>high</span></div>
+        <div class="stat" style="--c:#ca8a04"><b>4</b><span>medium</span></div>
+        <div class="stat" style="--c:#64748b"><b>1</b><span>low</span></div>
+      </div>
+    </div>
+
+    <!-- CRITICAL FINDINGS -->
+    <article class="bug" id="bug-004">
+      <header>
+        <span class="sev" style="background:#dc2626">critical</span>
+        <code>bug-004</code>
+        <h3>Reflected XSS: user input runs as HTML/JavaScript</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/search?q=hello</code> · <code>xss</code></p>
+      <pre>Form GET http://localhost:3000/search reflected payload &quot;&gt;&lt;img src=x onerror=&quot;window.__qaXss=1&quot;&gt; unescaped; Chromium evaluated window.__qaXss === 1.</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/search?q=hello</code></li>
+        <li>Fill <code>form:nth(0) [name="q"]</code> with <code>"&gt;&lt;img src=x onerror="window.__qaXss=1"&gt;</code></li>
+        <li>Submit form with <code>form.noValidate = true</code> and inspect live DOM execution state</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Escape user input before writing it into HTML (use your framework's templating, never innerHTML / dangerouslySetInnerHTML with raw input). Add a Content-Security-Policy.</p>
+      <svg class="evidence-svg" viewBox="0 0 560 132" role="img" aria-label="Evidence capture for bug-004 Reflected XSS on /search">
+        <rect width="560" height="132" fill="#0f1218"/>
+        <rect width="560" height="26" fill="#1a1f29"/>
+        <circle cx="14" cy="13" r="4" fill="#ef4444"/><circle cx="28" cy="13" r="4" fill="#f59e0b"/><circle cx="42" cy="13" r="4" fill="#22c55e"/>
+        <text x="60" y="17" fill="#9aa0a6" font-family="monospace" font-size="11">http://localhost:3000/search?q=%22%3E%3Cimg+src%3Dx+onerror%3D%22window.__qaXss%3D1%22%3E</text>
+        <text x="18" y="54" fill="#e8eaed" font-family="sans-serif" font-weight="700" font-size="15">Search</text>
+        <rect x="18" y="64" width="320" height="24" rx="3" fill="#161b24" stroke="#334155"/>
+        <text x="26" y="80" fill="#f87171" font-family="monospace" font-size="11">"&gt;&lt;img src=x onerror="window.__qaXss=1"&gt;</text>
+        <rect x="18" y="98" width="524" height="22" rx="3" fill="rgba(220,38,38,0.16)" stroke="#dc2626"/>
+        <text x="26" y="113" fill="#fca5a5" font-family="monospace" font-size="11">Canary Triggered: window.__qaXss === 1 (live script execution confirmed)</text>
+      </svg>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-004</code> · SARIF rule: <code>xss</code></p>
+    </article>
+
+    <article class="bug" id="bug-003">
+      <header>
+        <span class="sev" style="background:#dc2626">critical</span>
+        <code>bug-003</code>
+        <h3>Form submit with quotes, SQL and Unicode (' OR '1'='1 🚀 مرحبا) &rarr; HTTP 500 &amp; SQLSTATE leak</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/contact</code> · <code>form-crash</code> / <code>error-leak</code></p>
+      <pre>POST http://localhost:3000/contact &rarr; HTTP 500 Internal Server Error
+Body leaked database diagnostic: &quot;SQLSTATE[42000]: Syntax error&quot;</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/contact</code></li>
+        <li>Fill <code>[name="name"]</code> with <code>' OR '1'='1 🚀 مرحبا</code> and <code>[name="email"]</code> with <code>qa@example.com</code></li>
+        <li>Bypass client validation (<code>form.noValidate = true</code>) and submit POST request</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Validate and limit input on the server, use parameterized queries, never expose SQLSTATE or stack traces to users, and return a 4xx with a friendly message.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-003</code></p>
+    </article>
+
+    <article class="bug" id="bug-002">
+      <header>
+        <span class="sev" style="background:#dc2626">critical</span>
+        <code>bug-002</code>
+        <h3>Form submit with 5,000-character input &rarr; HTTP 500</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/contact</code> · <code>form-crash</code></p>
+      <pre>POST http://localhost:3000/contact with 5,000-byte payload (&quot;A&quot;.repeat(5000)) returned HTTP 500.</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/contact</code></li>
+        <li>Fill <code>[name="message"]</code> with 5,000 characters (<code>"A".repeat(5000)</code>)</li>
+        <li>Submit form with <code>noValidate = true</code>; server crashes with status 500</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Enforce maximum body and field length bounds server-side and return HTTP 400/413/422 cleanly.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-002</code></p>
+    </article>
+
+    <article class="bug" id="bug-001">
+      <header>
+        <span class="sev" style="background:#dc2626">critical</span>
+        <code>bug-001</code>
+        <h3>Clicking "Add to cart" throws an exception</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/</code> · <code>click-error</code></p>
+      <pre>Uncaught pageerror on button click: TypeError: Cannot read properties of undefined (reading 'add')</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/</code></li>
+        <li>Click non-form button <code>#buy ("Add to cart")</code></li>
+        <li>Observe uncaught <code>TypeError</code> in <code>pageerror</code> listener within 600ms settlement window</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> The click handler throws. Guard against missing <code>window.cart</code> initialization and test the interaction.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-001</code></p>
+    </article>
+
+    <article class="bug" id="bug-005">
+      <header>
+        <span class="sev" style="background:#dc2626">critical</span>
+        <code>bug-005</code>
+        <h3>API call fails with HTTP 500</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/pricing</code> · <code>http-error</code></p>
+      <pre>GET http://localhost:3000/api/prices &rarr; 500 Internal Server Error ({&quot;error&quot;:&quot;db down&quot;})</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/pricing</code> and await <code>networkidle</code></li>
+        <li>Background <code>fetch('/api/prices')</code> fails with HTTP 500</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> The page depends on a request that fails. Fix the endpoint or handle the failure gracefully in the UI.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-005</code></p>
+    </article>
+
+    <!-- HIGH FINDINGS -->
+    <article class="bug" id="bug-006">
+      <header>
+        <span class="sev" style="background:#ea580c">high</span>
+        <code>bug-006</code>
+        <h3>Console error on load</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/about</code> · <code>console-error</code></p>
+      <pre>console.error: Failed to load team widget: TypeError: undefined is not an object</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/about</code></li>
+        <li>Inspect browser console error stream during initial hydration</li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Fix the widget exception or remove noisy error logging; real failures hide behind console noise.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-006</code></p>
+    </article>
+
+    <article class="bug" id="bug-007">
+      <header>
+        <span class="sev" style="background:#ea580c">high</span>
+        <code>bug-007</code>
+        <h3>Image does not load</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/gallery</code> · <code>broken-image</code></p>
+      <pre>&lt;img src=&quot;/img/missing.png&quot; alt=&quot;missing photo&quot;&gt; completed with naturalWidth === 0 (HTTP 404)</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/gallery</code></li>
+        <li>Check <code>img.complete &amp;&amp; img.naturalWidth === 0</code> across all <code>document.images</code></li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Restore <code>/img/missing.png</code> or update the asset reference.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-007</code></p>
+    </article>
+
+    <article class="bug" id="bug-008">
+      <header>
+        <span class="sev" style="background:#ea580c">high</span>
+        <code>bug-008</code>
+        <h3>Link leads to HTTP 404</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/about</code> · <code>broken-link</code></p>
+      <pre>Anchor &lt;a href=&quot;/team&quot;&gt;Our team&lt;/a&gt; returned HTTP 404 Not Found</pre>
+      <ol>
+        <li>Navigate to <code>http://localhost:3000/about</code></li>
+        <li>Follow internal anchor <code>/team</code></li>
+      </ol>
+      <p class="fix"><b>Fix:</b> Fix or remove the broken link, or add a server redirect.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-008</code></p>
+    </article>
+
+    <!-- MEDIUM & LOW FINDINGS -->
+    <article class="bug" id="bug-009">
+      <header>
+        <span class="sev" style="background:#ca8a04">medium</span>
+        <code>bug-009</code>
+        <h3>1 form field(s) without a label</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/contact</code> · <code>a11y-label</code></p>
+      <pre>&lt;input name=&quot;email&quot; type=&quot;email&quot; placeholder=&quot;email&quot;&gt;</pre>
+      <p class="fix"><b>Fix:</b> Add a <code>&lt;label for&gt;</code> or <code>aria-label</code> to every input. Placeholders are not accessible labels.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-009</code></p>
+    </article>
+
+    <article class="bug" id="bug-010">
+      <header>
+        <span class="sev" style="background:#ca8a04">medium</span>
+        <code>bug-010</code>
+        <h3>1 image(s) without alt text</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/gallery</code> · <code>a11y-img-alt</code></p>
+      <pre>&lt;img src=&quot;/img/ok.svg&quot;&gt;</pre>
+      <p class="fix"><b>Fix:</b> Add <code>alt=""</code> to decorative images and a concise description to informative ones.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-010</code></p>
+    </article>
+
+    <article class="bug" id="bug-011">
+      <header>
+        <span class="sev" style="background:#ca8a04">medium</span>
+        <code>bug-011</code>
+        <h3>Page has no &lt;title&gt;</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/pricing</code> · <code>seo-title</code></p>
+      <pre>document.title is empty on /pricing</pre>
+      <p class="fix"><b>Fix:</b> Add a unique, descriptive <code>&lt;title&gt;</code> inside <code>&lt;head&gt;</code>.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-011</code></p>
+    </article>
+
+    <article class="bug" id="bug-012">
+      <header>
+        <span class="sev" style="background:#ca8a04">medium</span>
+        <code>bug-012</code>
+        <h3>Page is wider than the desktop window (1408px)</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/pricing</code> · <code>layout-overflow</code></p>
+      <pre>document.documentElement.scrollWidth = 1408px &gt; innerWidth 1280px (also overflows 390&times;844 mobile viewport)</pre>
+      <svg class="evidence-svg" viewBox="0 0 560 110" role="img" aria-label="Evidence capture for bug-012 horizontal overflow on /pricing">
+        <rect width="560" height="110" fill="#0f1218"/>
+        <rect x="16" y="16" width="380" height="78" fill="#161b24" stroke="#22c55e" stroke-dasharray="4 2"/>
+        <text x="24" y="34" fill="#9aa0a6" font-family="monospace" font-size="10.5">Viewport Boundary (1280px desktop / 390px mobile)</text>
+        <rect x="24" y="46" width="516" height="34" rx="3" fill="rgba(234,179,8,0.16)" stroke="#ca8a04"/>
+        <text x="32" y="67" fill="#fde047" font-family="monospace" font-size="11">&lt;div style="width:1400px"&gt;Wide pricing table&lt;/div&gt; &rarr; +128px overflow</text>
+      </svg>
+      <p class="fix"><b>Fix:</b> An element is wider than the window. Use <code>max-width: 100%</code> or <code>overflow-x: auto</code> on wide tables.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-012</code></p>
+    </article>
+
+    <article class="bug" id="bug-013">
+      <header>
+        <span class="sev" style="background:#64748b">low</span>
+        <code>bug-013</code>
+        <h3>2 &lt;h1&gt; headings (expected 1)</h3>
+      </header>
+      <p class="page"><code>http://localhost:3000/pricing</code> · <code>seo-h1</code></p>
+      <pre>Found 2 &lt;h1&gt; elements on /pricing: &quot;Pricing&quot; and &quot;Plans&quot;</pre>
+      <p class="fix"><b>Fix:</b> Use exactly one <code>&lt;h1&gt;</code> per page for the primary heading and demote subsections to <code>&lt;h2&gt;</code>.</p>
+      <p class="muted">Regression test: <code>tests/qa-anything.spec.ts &rsaquo; bug-013</code></p>
+    </article>
+
+    <h2>Crawled Pages</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>HTTP Status</th>
+            <th>Load Time</th>
+            <th>Findings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>http://localhost:3000/</code></td><td>200</td><td>0.18s</td><td>1</td></tr>
+          <tr><td><code>http://localhost:3000/about</code></td><td>200</td><td>0.14s</td><td>2</td></tr>
+          <tr><td><code>http://localhost:3000/contact</code></td><td>200</td><td>0.22s</td><td>3</td></tr>
+          <tr><td><code>http://localhost:3000/search?q=hello</code></td><td>200</td><td>0.19s</td><td>1</td></tr>
+          <tr><td><code>http://localhost:3000/gallery</code></td><td>200</td><td>0.16s</td><td>2</td></tr>
+          <tr><td><code>http://localhost:3000/pricing</code></td><td>200</td><td>0.25s</td><td>4</td></tr>
+          <tr><td><code>http://localhost:3000/clean</code></td><td>200</td><td>0.11s</td><td>0 (verified clean)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted" style="margin-top:24px;">
+      Generated by <a href="https://github.com/kim40404/qa-anything" style="color:var(--acc);text-decoration:none;">qa-anything</a>. Re-check fixes with <code>npx playwright test -c qa-report/tests</code> (all 13 generated specs fail before patching and pass 13/13 after patching).
+    </p>
+  </main>
+</body>
+</html>
