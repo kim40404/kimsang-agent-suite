@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.kim40404/qa-anything",
+  "title": "qa-anything",
+  "description": "Web QA HTML auditor for XSS, accessibility, SEO, and broken-markup defects, plus automated Playwright TypeScript regression test and SARIF 2.1.0 generator.",
+  "version": "0.1.3",
+  "websiteUrl": "https://kimsang-agent-suite.vercel.app/#qa-anything",
+  "repository": {
+    "url": "https://github.com/kim40404/qa-anything",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kimsang-agent-suite.vercel.app/api/mcp/qa-anything",
+      "supportedProtocolVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
+    }
+  ]
+}

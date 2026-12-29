@@ -1,0 +1,12 @@
+{
+  "name": "kimsang-agent-suite",
+  "version": "0.1.3",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "agentwall-cli": "^0.1.3",
+    "api-anything-cli": "^0.1.3",
+    "prove-it-cli": "^0.1.3",
+    "remake-anything": "^0.1.3"
+  }
+}
