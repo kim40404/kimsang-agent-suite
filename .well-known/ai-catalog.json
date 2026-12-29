@@ -1,0 +1,70 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Kimsang Silalahi — AI Agent Engineering Suite",
+    "identifier": "did:web:kimsang-agent-suite.vercel.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:ai:kimsang-agent-suite.vercel.app:mcp:agentwall",
+      "displayName": "agentwall — AI Agent & MCP Runtime Firewall",
+      "type": "application/mcp-server-card+json",
+      "url": "https://raw.githubusercontent.com/kim40404/agentwall/main/server.json",
+      "description": "Zero-dependency sub-millisecond runtime firewall and context-aware static skill scanner for Claude Code hooks and stdio MCP servers.",
+      "representativeQueries": [
+        "scan a Claude Code SKILL.md for hidden prompt injection or credential exfiltration",
+        "check if a shell command or MCP tool call leaks .env secrets or SSH keys",
+        "redact live API tokens from agent tool outputs"
+      ],
+      "tags": ["mcp", "security", "firewall", "claude-code", "prompt-injection", "agent-skills"]
+    },
+    {
+      "identifier": "urn:ai:kimsang-agent-suite.vercel.app:mcp:prove-it",
+      "displayName": "prove-it — Statistical Agent Skill & CLAUDE.md Benchmark",
+      "type": "application/mcp-server-card+json",
+      "url": "https://raw.githubusercontent.com/kim40404/prove-it/main/server.json",
+      "description": "Controlled git-worktree A/B benchmark harness for AI coding agent skills, CLAUDE.md instructions, and MCP configs with stratified bootstrap confidence intervals and permutation p-values.",
+      "representativeQueries": [
+        "A/B test whether a new CLAUDE.md or agent skill improves pass rate and reduces token cost",
+        "compute stratified bootstrap confidence intervals and permutation p-values for agent runs"
+      ],
+      "tags": ["mcp", "evaluation", "ab-testing", "benchmark", "claude-code", "statistics"]
+    },
+    {
+      "identifier": "urn:ai:kimsang-agent-suite.vercel.app:mcp:api-anything",
+      "displayName": "api-anything — Browser HAR to Typed SDK & MCP Server Compiler",
+      "type": "application/mcp-server-card+json",
+      "url": "https://raw.githubusercontent.com/kim40404/api-anything/main/server.json",
+      "description": "Compile a recorded browser HAR session into a live-verified TypeScript SDK, Python client, OpenAPI 3.1 specification, and stdio MCP server with zero secrets stored on disk.",
+      "representativeQueries": [
+        "generate a typed TypeScript SDK, Python client, and MCP server from a browser HAR capture",
+        "infer an OpenAPI 3.1 schema from captured web app network traffic"
+      ],
+      "tags": ["mcp", "openapi", "har", "sdk-generator", "playwright", "reverse-engineering"]
+    },
+    {
+      "identifier": "urn:ai:kimsang-agent-suite.vercel.app:mcp:qa-anything",
+      "displayName": "qa-anything — Autonomous Web QA Crawler & Playwright Synthesizer",
+      "type": "application/mcp-server-card+json",
+      "url": "https://raw.githubusercontent.com/kim40404/qa-anything/main/server.json",
+      "description": "Autonomous Chromium crawler and adversarial form fuzzer that catches XSS, HTTP 500s, console errors, and layout bugs, then synthesizes Playwright regression tests, JUnit XML, and SARIF.",
+      "representativeQueries": [
+        "crawl a web app for broken routes, console errors, XSS vectors, and layout overflow",
+        "generate a runnable Playwright regression test suite from an autonomous QA audit"
+      ],
+      "tags": ["mcp", "qa", "playwright", "testing", "security-testing", "sarif"]
+    },
+    {
+      "identifier": "urn:ai:kimsang-agent-suite.vercel.app:mcp:remake-anything",
+      "displayName": "remake-anything — Perceptual Video Deconstruction & SSIM Scorer",
+      "type": "application/mcp-server-card+json",
+      "url": "https://raw.githubusercontent.com/kim40404/remake-anything/main/server.json",
+      "description": "Deconstruct reference videos into frame-exact Remotion TSX or HyperFrames HTML/GSAP scaffolds and score 6-axis SSIM and CIELAB perceptual convergence.",
+      "representativeQueries": [
+        "extract scene cuts, color palettes, and Remotion or HyperFrames scaffolds from a reference video",
+        "score perceptual frame similarity between an original video and a rendered remake"
+      ],
+      "tags": ["mcp", "video", "remotion", "hyperframes", "ffmpeg", "ssim"]
+    }
+  ]
+}
