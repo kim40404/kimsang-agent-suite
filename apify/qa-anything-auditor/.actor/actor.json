@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "qa-anything-playwright-auditor",
+  "title": "QA-Anything — Autonomous Web QA, XSS Fuzzer & Playwright Test Generator",
+  "description": "Crawl any web app with headless Chromium, check mobile 390px overflow, console crashes, HTTP 500s, broken links, WCAG a11y, and optional form fuzzing, then synthesize Playwright TypeScript regression tests and SARIF 2.1.0.",
+  "version": "0.1",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 4096,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json"
+}

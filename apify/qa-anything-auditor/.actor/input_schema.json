@@ -1,0 +1,37 @@
+{
+  "title": "QA-Anything Autonomous Web QA & Playwright Synthesizer Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "url": {
+      "title": "Target Website URL",
+      "type": "string",
+      "description": "Public URL of the web application to crawl and audit.",
+      "editor": "textfield",
+      "default": "https://example.com"
+    },
+    "maxPages": {
+      "title": "Max Pages to Crawl",
+      "type": "integer",
+      "description": "Maximum number of internal pages to crawl (1–25).",
+      "minimum": 1,
+      "maximum": 25,
+      "default": 5
+    },
+    "maxDepth": {
+      "title": "Max Link Depth",
+      "type": "integer",
+      "description": "Maximum link traversal depth from start URL.",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 2
+    },
+    "allowMutations": {
+      "title": "Enable Form Fuzzing & Button Clicking (Staging Only)",
+      "type": "boolean",
+      "description": "Enable active form submission & XSS fuzzing (only enable on staging apps you own!).",
+      "default": false
+    }
+  },
+  "required": ["url"]
+}

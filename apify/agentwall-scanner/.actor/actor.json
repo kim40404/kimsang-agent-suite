@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "agentwall-security-scanner",
+  "title": "Agentwall — AI Skill, Prompt Injection & MCP Security Scanner",
+  "description": "Scan Claude Code SKILL.md files, agent prompts, and MCP tool commands for prompt injection, hidden Bidi Unicode (U+202E), credential exfiltration, and live secrets.",
+  "version": "0.1",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json"
+}

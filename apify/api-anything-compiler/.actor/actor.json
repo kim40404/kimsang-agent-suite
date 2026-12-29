@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "api-anything-sdk-mcp-compiler",
+  "title": "API-Anything — HAR & API Traffic to OpenAPI 3.1, Typed SDK & MCP Compiler",
+  "description": "Compile recorded browser HAR sessions or JSON HTTP traffic into inferred OpenAPI 3.1 specs, TypeScript SDK declarations, Python clients, and stdio MCP server modules with zero secrets stored.",
+  "version": "0.1",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json"
+}

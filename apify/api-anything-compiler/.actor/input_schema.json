@@ -1,0 +1,41 @@
+{
+  "title": "API-Anything HAR & Traffic Compiler Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiName": {
+      "title": "Generated API / SDK Name",
+      "type": "string",
+      "description": "Slug used for generated OpenAPI spec, TypeScript SDK, Python client, and MCP server.",
+      "editor": "textfield",
+      "default": "shop-api"
+    },
+    "harJson": {
+      "title": "Recorded HAR 1.2 JSON Object (Optional)",
+      "type": "object",
+      "description": "Paste a browser HAR object ({ log: { entries: [...] } }). If omitted, endpointSamples below will be compiled.",
+      "editor": "json"
+    },
+    "endpointSamples": {
+      "title": "HTTP Endpoint Samples (Used if HAR is omitted)",
+      "type": "array",
+      "description": "List of sample HTTP requests/responses ({ method, url, responseJson }).",
+      "editor": "json",
+      "default": [
+        {
+          "method": "GET",
+          "url": "https://api.demo-shop.example/v1/products?limit=10",
+          "responseJson": {
+            "items": [{ "id": "prod_1", "name": "Mechanical Keyboard", "priceUsd": 129.0, "inStock": true }],
+            "total": 1
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.demo-shop.example/v1/products/prod_1",
+          "responseJson": { "id": "prod_1", "name": "Mechanical Keyboard", "priceUsd": 129.0, "inStock": true }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "agentwall-apify-actor",
+  "version": "0.1.3",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "agentwall-cli": "^0.1.3",
+    "apify": "^3.2.6"
+  }
+}
