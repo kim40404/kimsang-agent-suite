@@ -1,0 +1,25 @@
+# Open-Source AI Agent Engineering Suite — Kimsang Silalahi
+
+> Deterministic runtime security firewall, statistical A/B skill evaluation harness, browser-HAR-to-MCP/SDK compiler, autonomous Playwright QA crawler, and perceptual video deconstructor for AI coding agents (Claude Code, Cursor, Codex, VS Code, Windsurf, n8n).
+
+Author: Kimsang Silalahi (Applied AI Engineer — https://kimsilalahi.vercel.app · https://github.com/kim40404)
+Workbench & Interactive Demos: https://kimsang-agent-suite.vercel.app
+AI Catalog Discovery Manifest: https://kimsang-agent-suite.vercel.app/.well-known/ai-catalog.json
+Hugging Face Benchmark Dataset: https://huggingface.co/datasets/Kimsang766/claude-skills-security-benchmark
+Hugging Face Interactive Space: https://huggingface.co/spaces/Kimsang766/ai-agent-engineering-suite
+
+## Core Open-Source Engines (MIT Licensed, npm + Official Anthropic MCP Registry)
+
+- [agentwall](https://github.com/kim40404/agentwall): Sub-millisecond (8.6 µs median) runtime firewall and context-aware static skill scanner for Claude Code hooks and stdio/HTTP MCP servers. Blocks `.env`/SSH/AWS secret exfiltration, Bidi Unicode smuggling (`U+202E`), and prompt injection. Zero-install HTTP MCP: `https://kimsang-agent-suite.vercel.app/api/mcp/agentwall` | CLI: `npx agentwall-cli`
+- [prove-it](https://github.com/kim40404/prove-it): Controlled git-worktree A/B benchmark harness for AI coding agent skills, `CLAUDE.md`, and MCP configs using held-out tests, stratified bootstrap 95% confidence intervals, and permutation p-values. Zero-install HTTP MCP: `https://kimsang-agent-suite.vercel.app/api/mcp/prove-it` | CLI: `npx prove-it-cli`
+- [api-anything](https://github.com/kim40404/api-anything): Compiles recorded browser HAR sessions into live-verified TypeScript SDKs, Python clients, OpenAPI 3.1 specs, and MCP servers with zero secrets stored on disk. Zero-install HTTP MCP: `https://kimsang-agent-suite.vercel.app/api/mcp/api-anything` | CLI: `npx api-anything-cli`
+- [qa-anything](https://github.com/kim40404/qa-anything): Autonomous headless Chromium web crawler and adversarial form fuzzer detecting XSS, HTTP 500s, console crashes, 390px mobile overflow, and WCAG gaps, then synthesizing Playwright TypeScript regression tests and SARIF 2.1.0. Zero-install HTTP MCP: `https://kimsang-agent-suite.vercel.app/api/mcp/qa-anything` | CLI: `npx qa-anything`
+- [remake-anything](https://github.com/kim40404/remake-anything): Deconstructs reference videos into Remotion TSX or HyperFrames HTML/GSAP compositions and scores 6-axis SSIM + CIELAB Delta-E perceptual convergence. Zero-install HTTP MCP: `https://kimsang-agent-suite.vercel.app/api/mcp/remake-anything` | CLI: `npx remake-anything`
+
+## Commercial APIs, Enterprise Packs & Fixed-Scope Engineering Sprints
+
+- [RapidAPI Managed Cloud Suite](https://rapidapi.com/KimiSilalahi766/api/ai-agent-security-firewall-and-qa-suite): Hosted JSON REST endpoints (`Free`, `$9.99/mo Pro`, `$29.99/mo Ultra`).
+- [Apify Store Cloud Actors](https://apify.com/kimsangsilalahi): Managed serverless runs for `agentwall-security-scanner`, `api-anything-sdk-mcp-compiler`, and `qa-anything-playwright-auditor`.
+- [Enterprise AI Agent Firewall & CI DevSecOps Pack ($19)](https://ko-fi.com/s/82815aa626): Instant ZIP download with 3 production `.agentwall.json` policies (Fintech, SOC2 SaaS, Zero-Trust CI), 3 GitHub Actions gates, hardened `CLAUDE.md`, and 20-point MCP audit checklist.
+- [48-Hour Autonomous Web QA & Playwright Regression Sprint ($99)](https://ko-fi.com/c/78023106f9): Done-for-you web QA audit + green Playwright CI pull request.
+- [Custom Website-to-MCP Server & Typed SDK Build ($149)](https://ko-fi.com/kimsangsilalahi/commissions?commissionAlias=e1bbfb4625): Done-for-you internal portal / HAR to verified TS/Python SDK & MCP server.

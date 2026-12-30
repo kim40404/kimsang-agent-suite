@@ -1364,6 +1364,61 @@ a:hover {
   gap: 0.5rem;
 }
 
+.deliverable-drawer {
+  margin-top: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 0.5rem;
+  padding: 0.875rem 1.125rem;
+}
+
+.deliverable-summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.deliverable-summary::-webkit-details-marker {
+  display: none;
+}
+
+.deliverable-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 860px) {
+  .deliverable-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+  color: var(--status-allow-fg);
+}
+
+.trust-badges span {
+  background: var(--status-allow-bg);
+  border: 1px solid var(--status-allow-border);
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
