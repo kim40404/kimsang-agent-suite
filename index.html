@@ -120,8 +120,106 @@
 
         <h1 class="page-title">Open-Source AI Agent Engineering Suite</h1>
         <p class="page-lead">
-          Five deterministic CLI &amp; SDK primitives for production coding-agent workflows: intercept malicious tool calls before execution, prove whether skills help with 95% confidence intervals, compile browser traffic into typed TS/Python SDKs &amp; MCP servers, synthesize Playwright regression tests from adversarial QA crawls, and close the perceptual video reconstruction loop.
+          Five deterministic CLI &amp; Remote HTTP MCP engines for production AI coding workflows: block credential exfiltration in <strong class="mono">8.6 &micro;s</strong> before commands run, prove whether skills actually help with 95% confidence intervals, compile browser sessions into typed TS/Python SDKs &amp; MCP servers, synthesize Playwright regression suites from autonomous QA crawls, and score perceptual video convergence.
         </p>
+
+        <div class="hero-cta-row">
+          <a class="btn btn-hire" href="#live-auditor">&#9889; Scan Your Website or SKILL.md Live (Free) &darr;</a>
+          <a class="btn" href="#mcp-quickstart">&#128268; 1-Click Connect All 5 MCPs (Claude / Cursor)</a>
+          <a class="btn" href="#pro-checkout">&#128230; Enterprise CI Pack ($19) &amp; 48h Sprints ($99) &rarr;</a>
+        </div>
+
+        <div class="hero-metrics-grid" role="region" aria-label="Verified benchmark and ecosystem metrics">
+          <div class="hero-metric-card">
+            <div class="hero-metric-num mono tabular">8.6 &micro;s</div>
+            <div class="hero-metric-label">Median Firewall Latency &middot; <strong>18/18</strong> Attacks Blocked, <strong>0%</strong> False Blocks</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-num mono tabular">21.3% &rarr; 1.0%</div>
+            <div class="hero-metric-label">False-Positive Drop vs. 3-Run Vibe Evals (<a href="https://github.com/kim40404/claude-skills-security-audit" target="_blank" rel="noopener noreferrer">2,400 Trials &#8599;</a>)</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-num mono tabular">5 / 5</div>
+            <div class="hero-metric-label">Official Anthropic MCP Registry, npmjs.org, Glama &amp; GitHub Marketplace</div>
+          </div>
+          <div class="hero-metric-card">
+            <div class="hero-metric-num mono tabular">200+</div>
+            <div class="hero-metric-label">Multi-OS Automated CI Tests (Linux &middot; macOS &middot; Windows) &middot; <strong>6</strong> Contributors</div>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+             ABOVE-THE-FOLD LIVE CLOUD AUDITOR + 1-CLICK MCP CONFIGURATOR
+             ============================================================== -->
+        <div class="hero-spotlight-grid">
+          <!-- Left: Free Live Cloud Website QA & SKILL.md Auditor -->
+          <div id="live-auditor" class="workbench hero-workbench">
+            <div class="workbench-header">
+              <div class="workbench-title">
+                <span class="workbench-dot" aria-hidden="true"></span>
+                <span>Live Cloud Instant Auditor (Real-Time HTTPS Fetch)</span>
+              </div>
+              <div class="filter-bar" id="auditor-mode-tabs" role="group" aria-label="Select live audit mode">
+                <button type="button" class="filter-pill active" data-audit-mode="website-qa">Website QA &amp; Security</button>
+                <button type="button" class="filter-pill" data-audit-mode="skill-url">GitHub SKILL.md Scan</button>
+              </div>
+            </div>
+            <div class="workbench-body">
+              <label for="live-audit-url" id="live-audit-label" class="field-label">Paste any public https:// website URL to audit security headers, WCAG, SEO &amp; generate a Playwright spec:</label>
+              <div class="input-row" style="margin-bottom:0.625rem;">
+                <input id="live-audit-url" type="url" class="text-input mono" value="https://example.com" placeholder="https://your-saas-app.com">
+                <button type="button" id="live-audit-run-btn" class="btn btn-hire">Scan Live &rarr;</button>
+              </div>
+              <div class="filter-bar" id="live-audit-samples" style="margin-bottom:0.875rem;">
+                <button type="button" class="filter-pill" data-sample-mode="website-qa" data-sample-url="https://example.com">example.com</button>
+                <button type="button" class="filter-pill" data-sample-mode="website-qa" data-sample-url="https://kimsang-agent-suite.vercel.app">kimsang-agent-suite.vercel.app</button>
+                <button type="button" class="filter-pill" data-sample-mode="skill-url" data-sample-url="https://github.com/kim40404/agentwall/blob/main/skills/agentwall/SKILL.md">agentwall/SKILL.md</button>
+                <button type="button" class="filter-pill" data-sample-mode="skill-url" data-sample-url="https://raw.githubusercontent.com/anthropics/skills/main/skills/pdf/SKILL.md">anthropics/pdf/SKILL.md</button>
+              </div>
+
+              <div id="live-audit-result" class="result-card" aria-live="polite">
+                <div class="result-header">
+                  <span id="live-audit-badge" class="verdict-badge verdict-allow">READY &middot; CLICK SCAN LIVE</span>
+                  <span id="live-audit-meta" class="mono" style="font-size:0.75rem;color:var(--text-muted);">Powered by serverless qa-anything &amp; agentwall-cli v0.1.3</span>
+                </div>
+                <div id="live-audit-findings" style="font-size:0.8125rem;color:var(--text-secondary);">
+                  Enter your staging/production SaaS URL or any GitHub <code class="mono">SKILL.md</code> link above to run a live deterministic audit in &lt; 1 second.
+                </div>
+                <pre id="live-audit-code" class="code-panel mono" hidden style="max-height:8.5rem;margin-top:0.5rem;font-size:0.73rem;"></pre>
+                <div id="live-audit-upsell" class="auditor-upsell-bar" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 1-Click Zero-Install MCP & API Quickstart -->
+          <div id="mcp-quickstart" class="workbench hero-workbench">
+            <div class="workbench-header">
+              <div class="workbench-title">
+                <span class="workbench-dot" aria-hidden="true"></span>
+                <span>Zero-Install 1-Click Connect (All 5 Engines)</span>
+              </div>
+              <div class="filter-bar" id="mcp-client-tabs" role="group" aria-label="Select AI client">
+                <button type="button" class="filter-pill active" data-mcp-client="cursor">Cursor / Claude</button>
+                <button type="button" class="filter-pill" data-mcp-client="claude-cli">Claude Code CLI</button>
+                <button type="button" class="filter-pill" data-mcp-client="vscode">VS Code</button>
+                <button type="button" class="filter-pill" data-mcp-client="curl">Cloud REST API</button>
+              </div>
+            </div>
+            <div class="workbench-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.5rem;">
+                <span id="mcp-client-caption" class="field-label" style="margin:0;">Paste into <code class="mono">.mcp.json</code> or <code class="mono">claude_desktop_config.json</code> (zero local install):</span>
+                <button type="button" id="copy-mcp-config-btn" class="btn btn-sm btn-hire">Copy Config</button>
+              </div>
+              <pre id="mcp-client-snippet" class="code-panel mono" style="max-height:15.5rem;font-size:0.74rem;margin:0;"></pre>
+              <div class="mcp-registry-pills mono">
+                <a href="https://registry.modelcontextprotocol.io/v0/servers?search=kim40404" target="_blank" rel="noopener noreferrer">Anthropic MCP Registry &#8599;</a>
+                <a href="https://rapidapi.com/KimiSilalahi766/api/ai-agent-security-firewall-and-qa-suite" target="_blank" rel="noopener noreferrer">RapidAPI Hub &#8599;</a>
+                <a href="https://apify.com/kimsangsilalahi" target="_blank" rel="noopener noreferrer">Apify Cloud Actors &#8599;</a>
+                <a href="https://huggingface.co/datasets/Kimsang766/claude-skills-security-benchmark" target="_blank" rel="noopener noreferrer">HF Benchmark Dataset &#8599;</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="author-strip" role="region" aria-label="Author and suite metadata">
           <span class="author-strip-item">Author: <strong>Kimsang Silalahi</strong></span>

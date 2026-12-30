@@ -1419,6 +1419,115 @@ a:hover {
   border-radius: 0.25rem;
 }
 
+/* Above-the-Fold Hero Actions, Empirical Metrics & Spotlight Grid */
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1.125rem 0 1.25rem;
+}
+
+.hero-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .hero-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-metric-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+}
+
+.hero-metric-num {
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--status-allow-fg);
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.hero-metric-label {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.hero-spotlight-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 980px) {
+  .hero-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-workbench {
+  margin-top: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-workbench .workbench-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.auditor-upsell-bar {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.mcp-registry-pills {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+}
+
+.mcp-registry-pills a {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.mcp-registry-pills a:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
 .footer-inner {
   display: flex;
   flex-wrap: wrap;

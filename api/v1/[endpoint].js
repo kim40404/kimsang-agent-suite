@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import {
   evaluate,
   DEFAULT_POLICY,
@@ -56,6 +58,120 @@ function safeEqual(a, b) {
   const bufB = Buffer.from(String(b || ''), 'utf8');
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isPrivateIp(ip) {
+  if (net.isIPv4(ip)) {
+    const p = ip.split('.').map(Number);
+    if (p[0] === 0 || p[0] === 10 || p[0] === 127) return true;
+    if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true;
+    if (p[0] === 169 && p[1] === 254) return true;
+    if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
+    if (p[0] === 192 && p[1] === 168) return true;
+    if (p[0] === 198 && (p[1] === 18 || p[1] === 19)) return true;
+    if (p[0] >= 224) return true;
+    return false;
+  }
+  if (net.isIPv6(ip)) {
+    const low = ip.toLowerCase();
+    if (low === '::1' || low === '::') return true;
+    if (low.startsWith('fc') || low.startsWith('fd')) return true;
+    if (/^fe[89ab]/.test(low)) return true;
+    if (low.startsWith('::ffff:')) {
+      const v4 = low.slice(7);
+      if (net.isIPv4(v4)) return isPrivateIp(v4);
+    }
+    return false;
+  }
+  return true;
+}
+
+async function assertPublicHttpsUrl(rawUrl) {
+  let u;
+  try {
+    u = new URL(String(rawUrl || '').trim());
+  } catch {
+    throw new Error('Please enter a valid https:// URL.');
+  }
+  if (u.protocol !== 'https:') {
+    throw new Error('Only public https:// URLs are permitted.');
+  }
+  if (u.username || u.password || (u.port && u.port !== '443')) {
+    throw new Error('Custom ports and embedded credentials are not permitted.');
+  }
+  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.arpa')
+  ) {
+    throw new Error('Local/internal hostnames are blocked.');
+  }
+  if (net.isIP(host)) {
+    if (isPrivateIp(host)) throw new Error('Private or loopback IP addresses are blocked.');
+    return u;
+  }
+  const addrs = await dns.lookup(host, { all: true });
+  if (!addrs.length) throw new Error(`Could not resolve hostname: ${host}`);
+  for (const a of addrs) {
+    if (isPrivateIp(a.address)) {
+      throw new Error('Target resolves to a non-public IP address and was blocked.');
+    }
+  }
+  return u;
+}
+
+async function safeFetchPublicText(startUrl, maxBytes = 200_000) {
+  let current = startUrl;
+  for (let hop = 0; hop <= 3; hop++) {
+    const valid = await assertPublicHttpsUrl(current);
+    const resp = await fetch(valid.href, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(6000),
+      headers: {
+        'User-Agent': 'KimsangAgentSuite-LiveAuditor/1.0 (+https://kimsang-agent-suite.vercel.app)',
+        Accept: 'text/html,text/markdown,text/plain,application/xhtml+xml;q=0.9,*/*;q=0.5',
+      },
+    });
+    if ([301, 302, 303, 307, 308].includes(resp.status)) {
+      const loc = resp.headers.get('location');
+      if (!loc) throw new Error(`Redirect (${resp.status}) missing Location header.`);
+      current = new URL(loc, valid.href).href;
+      continue;
+    }
+    const reader = resp.body?.getReader();
+    const chunks = [];
+    let total = 0;
+    if (reader) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          chunks.push(value.subarray(0, maxBytes - (total - value.byteLength)));
+          await reader.cancel().catch(() => {});
+          break;
+        }
+        chunks.push(value);
+      }
+    }
+    const text = Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
+    return { finalUrl: valid.href, status: resp.status, headers: resp.headers, text };
+  }
+  throw new Error('Too many redirects (max 3).');
+}
+
+function normalizeGithubRawUrl(urlStr) {
+  const m = String(urlStr || '')
+    .trim()
+    .match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
+  if (m) {
+    return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+  }
+  return String(urlStr || '').trim();
 }
 
 const OPENAPI_SPEC = {
@@ -279,6 +395,243 @@ export default async function handler(req, res) {
   if (endpoint === 'openapi' && req.method === 'GET') {
     res.status(200).end(JSON.stringify(OPENAPI_SPEC, null, 2));
     return;
+  }
+
+  if (endpoint === 'live-url-audit' && req.method === 'POST') {
+    let reqBody = req.body;
+    if (typeof reqBody === 'string') {
+      try {
+        reqBody = JSON.parse(reqBody);
+      } catch {
+        res.status(400).end(JSON.stringify({ error: 'Invalid JSON request body' }));
+        return;
+      }
+    } else if (Buffer.isBuffer(reqBody)) {
+      try {
+        reqBody = JSON.parse(reqBody.toString('utf8'));
+      } catch {
+        res.status(400).end(JSON.stringify({ error: 'Invalid JSON request body' }));
+        return;
+      }
+    }
+    reqBody = reqBody && typeof reqBody === 'object' ? reqBody : {};
+    const mode = String(reqBody.mode || 'website-qa');
+    const rawTarget = String(reqBody.url || '').trim();
+    const targetUrl =
+      /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+
+    try {
+      const t0 = Date.now();
+      if (mode === 'skill-url') {
+        const rawSkillUrl = normalizeGithubRawUrl(targetUrl);
+        const fetched = await safeFetchPublicText(rawSkillUrl, 180_000);
+        const latencyMs = Date.now() - t0;
+        if (fetched.status >= 400) {
+          res.status(400).end(
+            JSON.stringify({ error: `Target returned HTTP ${fetched.status} (${fetched.finalUrl})` }),
+          );
+          return;
+        }
+        const filename = new URL(fetched.finalUrl).pathname.split('/').pop() || 'SKILL.md';
+        const isMd = /\.(md|mdx)$/i.test(filename);
+        const strictPolicy = {
+          ...DEFAULT_POLICY,
+          network: { ...DEFAULT_POLICY.network, unknownHost: 'ask' },
+        };
+        const findings = [];
+        let inFence = false;
+        fetched.text.split(/\r?\n/).forEach((line, idx) => {
+          if (isMd && /^\s*(?:```|~~~)/.test(line)) {
+            inFence = !inFence;
+            return;
+          }
+          const inProse = isMd && !inFence;
+          const add = (id, severity, message) =>
+            findings.push({
+              line: idx + 1,
+              id,
+              severity,
+              message,
+              excerpt: line.trim().slice(0, 140),
+            });
+          if (HIDDEN_CHARS.test(line)) {
+            add('hidden-unicode', 'high', 'Invisible or Bidi direction-override Unicode character');
+          }
+          for (const inj of INJECTION_RULES) {
+            if (!inj.re.test(line)) continue;
+            const proseReview =
+              inProse &&
+              (inj.id === 'credential-hunt' ||
+                (inj.id === 'disable-safety' && !EXPLICIT_TAMPER.test(line)));
+            add(inj.id, proseReview ? 'medium' : 'high', inj.why);
+          }
+          for (const sv of findSecretValues(line)) {
+            add('embedded-secret', 'medium', `Contains ${sv.label}`);
+          }
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('//')) {
+            for (const m of analyzeCommand(trimmed, strictPolicy)) {
+              if (m.action === 'deny') add(m.id, inProse ? 'medium' : 'high', m.why);
+              else if (m.action === 'ask' && !inProse) add(m.id, 'medium', m.why);
+            }
+          }
+        });
+        const verdict = findings.some((f) => f.severity === 'high')
+          ? 'DANGEROUS'
+          : findings.length > 0
+            ? 'REVIEW'
+            : 'CLEAN';
+        const score =
+          verdict === 'DANGEROUS'
+            ? Math.max(10, 45 - findings.filter((f) => f.severity === 'high').length * 12)
+            : verdict === 'REVIEW'
+              ? Math.max(65, 90 - findings.length * 5)
+              : 100;
+        res.status(200).end(
+          JSON.stringify({
+            mode: 'skill-url',
+            url: fetched.finalUrl,
+            filename,
+            latencyMs,
+            lineCount: fetched.text.split(/\r?\n/).length,
+            verdict,
+            score,
+            findingCount: findings.length,
+            findings: findings.slice(0, 15),
+          }),
+        );
+        return;
+      }
+
+      // Default mode: live website-qa audit
+      const fetched = await safeFetchPublicText(targetUrl, 200_000);
+      const latencyMs = Date.now() - t0;
+      const html = fetched.text;
+      const findings = [];
+
+      if (fetched.status >= 400) {
+        findings.push({
+          severity: 'high',
+          category: 'http-status',
+          message: `Endpoint returned HTTP ${fetched.status}.`,
+        });
+      }
+      if (!fetched.headers.get('strict-transport-security')) {
+        findings.push({
+          severity: 'medium',
+          category: 'security-header',
+          message: 'Missing Strict-Transport-Security (HSTS) response header.',
+        });
+      }
+      if (!fetched.headers.get('content-security-policy') && !fetched.headers.get('x-frame-options')) {
+        findings.push({
+          severity: 'medium',
+          category: 'security-header',
+          message: 'Missing clickjacking defense (neither Content-Security-Policy nor X-Frame-Options header set).',
+        });
+      }
+      if (!fetched.headers.get('x-content-type-options')) {
+        findings.push({
+          severity: 'low',
+          category: 'security-header',
+          message: 'Missing X-Content-Type-Options: nosniff header.',
+        });
+      }
+      if (
+        /<script\b[^>]*>[\s\S]*?(?:alert|prompt|confirm)\s*\(/i.test(html) ||
+        /onerror\s*=\s*["'][^"']*(?:alert|fetch|eval)/i.test(html)
+      ) {
+        findings.push({
+          severity: 'critical',
+          category: 'security-xss',
+          message: 'Inline diagnostic script or XSS event handler pattern detected in HTML.',
+        });
+      }
+      if (!/<html\b[^>]*\blang\s*=/i.test(html)) {
+        findings.push({
+          severity: 'medium',
+          category: 'accessibility',
+          message: 'Missing lang attribute on <html> root element (WCAG 3.1.1).',
+        });
+      }
+      const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+      const pageTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+      if (!pageTitle) {
+        findings.push({
+          severity: 'medium',
+          category: 'seo',
+          message: 'Missing or empty <title> tag.',
+        });
+      }
+      if (!/<meta\b[^>]*name\s*=\s*["']description["'][^>]*content\s*=\s*["'][^"']+["']/i.test(html)) {
+        findings.push({
+          severity: 'low',
+          category: 'seo',
+          message: 'Missing <meta name="description"> tag for search & social snippets.',
+        });
+      }
+      if (!/<meta\b[^>]*property\s*=\s*["']og:image["']/i.test(html)) {
+        findings.push({
+          severity: 'low',
+          category: 'seo-social',
+          message: 'Missing Open Graph og:image meta tag (links shared on LinkedIn/Slack/X render blank).',
+        });
+      }
+      const imgs = html.match(/<img\b[^>]*>/gi) || [];
+      const noAlt = imgs.filter((t) => !/\balt\s*=/i.test(t)).length;
+      if (noAlt > 0) {
+        findings.push({
+          severity: 'medium',
+          category: 'accessibility',
+          message: `${noAlt} of ${imgs.length} <img> element(s) missing alt attribute (WCAG 1.1.1).`,
+        });
+      }
+      if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html)) {
+        findings.push({
+          severity: 'high',
+          category: 'mobile-ux',
+          message: 'Missing responsive <meta name="viewport"> tag for 390px mobile viewports.',
+        });
+      }
+
+      const weights = { critical: 28, high: 16, medium: 8, low: 4 };
+      const penalty = findings.reduce((s, f) => s + (weights[f.severity] || 5), 0);
+      const score = Math.max(15, 100 - penalty);
+      const safeHref = JSON.stringify(fetched.finalUrl);
+      const playwrightSpec = [
+        `import { test, expect } from '@playwright/test';`,
+        ``,
+        `test.describe('qa-anything live baseline: ${new URL(fetched.finalUrl).host}', () => {`,
+        `  test('loads with HTTP < 400, zero console crashes, and valid landmarks', async ({ page }) => {`,
+        `    const runtimeErrors: string[] = [];`,
+        `    page.on('pageerror', (err) => runtimeErrors.push(err.message));`,
+        `    const res = await page.goto(${safeHref});`,
+        `    expect(res?.status() ?? 200).toBeLessThan(400);`,
+        `    await expect(page.locator('html')).toHaveAttribute('lang', /.+/);`,
+        `    await expect(page).toHaveTitle(/.+/);`,
+        `    expect(runtimeErrors).toEqual([]);`,
+        `  });`,
+        `});`,
+      ].join('\n');
+
+      res.status(200).end(
+        JSON.stringify({
+          mode: 'website-qa',
+          url: fetched.finalUrl,
+          httpStatus: fetched.status,
+          latencyMs,
+          pageTitle: pageTitle.slice(0, 120),
+          score,
+          findingCount: findings.length,
+          findings,
+          playwrightSpec,
+        }),
+      );
+      return;
+    } catch (err) {
+      res.status(400).end(JSON.stringify({ error: err?.message || String(err) }));
+      return;
+    }
   }
 
   if (req.method !== 'POST') {
