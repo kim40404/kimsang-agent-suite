@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "apify": "^3.2.6",
+    "playwright": "*",
     "qa-anything": "^0.1.3"
   }
 }

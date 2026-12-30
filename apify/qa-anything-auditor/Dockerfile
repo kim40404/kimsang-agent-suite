@@ -1,5 +1,5 @@
 FROM apify/actor-node-playwright-chrome:20
 COPY --chown=myuser:myuser package*.json ./
-RUN npm install --omit=dev --no-audit --no-fund && npx playwright install chromium
+RUN npm --quiet set progress=false && npm install --omit=dev --no-audit --no-fund
 COPY --chown=myuser:myuser . ./
 CMD ["node", "src/main.js"]
