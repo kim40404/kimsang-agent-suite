@@ -2062,4 +2062,86 @@ export const Shot03: React.FC<{ showReference?: boolean }> = () => {
 
   if (rmShotCodeEl) rmShotCodeEl.textContent = SHOT_TSX[0];
   updateRemakeCalculator();
+
+  // =========================================================================
+  // PRO CHECKOUT — USD (PayPal / Ko-fi) vs IDR (DANA 081246894985)
+  // =========================================================================
+  const currencyBtns = document.querySelectorAll('.currency-btn');
+  const priceTags = document.querySelectorAll('.price-tag[data-usd]');
+  const usdBtns = document.querySelectorAll('.pay-usd-btn');
+  const idrBtns = document.querySelectorAll('.pay-idr-btn');
+  const danaPanel = document.getElementById('dana-checkout-panel');
+  const danaTitle = document.getElementById('dana-selected-title');
+  const danaAmount = document.getElementById('dana-selected-amount');
+  const danaMail = document.getElementById('dana-confirm-mail');
+  const copyDanaBtn = document.getElementById('copy-dana-btn');
+  const openDanaTipBtn = document.getElementById('open-dana-tip-btn');
+
+  function openDanaCheckout(itemName, amountText) {
+    if (!danaPanel) return;
+    danaPanel.hidden = false;
+    if (danaTitle) danaTitle.textContent = 'Pembayaran DANA — ' + itemName;
+    if (danaAmount) danaAmount.textContent = amountText;
+    if (danaMail) {
+      const subj = encodeURIComponent('Konfirmasi Pembayaran DANA — ' + itemName + ' (' + amountText + ')');
+      const body = encodeURIComponent(
+        'Halo Kimsang,\n\nSaya sudah melakukan transfer DANA ke 081246894985:\n- Paket: ' +
+          itemName +
+          '\n- Nominal: ' +
+          amountText +
+          '\n- Nama / Nomor Pengirim DANA: \n- Repo / Website Target (jika Sprint): \n\nTerima kasih!'
+      );
+      danaMail.setAttribute('href', 'mailto:kimsilalahi@gmail.com?subject=' + subj + '&body=' + body);
+    }
+    danaPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  currencyBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-currency') || 'usd';
+      currencyBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      priceTags.forEach((el) => {
+        const nextText = el.getAttribute(mode === 'idr' ? 'data-idr' : 'data-usd');
+        if (nextText) el.innerHTML = nextText;
+      });
+      usdBtns.forEach((el) => {
+        el.hidden = mode === 'idr';
+      });
+      idrBtns.forEach((el) => {
+        el.hidden = mode !== 'idr';
+      });
+      if (mode === 'idr' && danaPanel && danaPanel.hidden) {
+        openDanaCheckout('Enterprise Agent Firewall & CI Pack', 'Rp 299.000');
+      } else if (mode === 'usd' && danaPanel) {
+        danaPanel.hidden = true;
+      }
+    });
+  });
+
+  idrBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openDanaCheckout(
+        btn.getAttribute('data-item') || 'Enterprise Agent Firewall & CI Pack',
+        btn.getAttribute('data-amount') || 'Rp 299.000'
+      );
+    });
+  });
+
+  if (openDanaTipBtn) {
+    openDanaTipBtn.addEventListener('click', () => {
+      openDanaCheckout('Open-Source Support / Tip', 'Bebas (DANA 081246894985)');
+    });
+  }
+
+  if (copyDanaBtn) {
+    copyDanaBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText('081246894985').then(() => {
+        const orig = copyDanaBtn.textContent;
+        copyDanaBtn.textContent = 'Copied 081246894985 ✓';
+        setTimeout(() => {
+          copyDanaBtn.textContent = orig;
+        }, 2000);
+      });
+    });
+  }
 })();

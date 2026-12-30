@@ -15,6 +15,8 @@ import {
   extractSamples,
   detectAuth,
   inferEndpoints,
+  summarize,
+  envPrefixFor,
   genOpenApi,
   genDts,
   inferJsonSchema,
@@ -448,25 +450,25 @@ export default async function handler(req, res) {
         );
         return;
       }
-      const name = String(body.name || 'captured-api');
-      const entries = body.har?.log?.entries || [];
-      const samples = extractSamples({ log: { entries } });
+      const name = String(body.name || 'captured-api').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+      const entries = Array.isArray(body.har?.log?.entries) ? body.har.log.entries : [];
+      const samples = extractSamples(entries);
       const auth = detectAuth(samples);
       const endpoints = inferEndpoints(samples);
-      const baseUrl = samples.length > 0 ? new URL(samples[0].url).origin : 'https://api.example.com';
-      const spec = {
-        name,
-        baseUrl,
-        envPrefix: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
-        auth,
-        endpoints,
+      const mainHost = samples.length > 0 ? new URL(samples[0].url).host : 'api.example.com';
+      const meta = {
+        slug: name,
+        title: mainHost,
+        source: 'capture.har',
+        envPrefix: envPrefixFor(name),
+        ...summarize(endpoints, auth),
       };
       res.status(200).end(
         JSON.stringify({
           endpointCount: endpoints.length,
-          detectedAuthType: auth.type,
-          openApi: JSON.parse(genOpenApi(spec)),
-          typescriptDts: genDts(spec),
+          detectedAuthTypes: auth.map((a) => a.type),
+          openApi: genOpenApi(endpoints, meta),
+          typescriptDts: genDts(endpoints, meta),
         }),
       );
       return;

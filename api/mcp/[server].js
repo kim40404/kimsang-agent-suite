@@ -17,6 +17,8 @@ import {
   extractSamples,
   detectAuth,
   inferEndpoints,
+  summarize,
+  envPrefixFor,
   genOpenApi,
   genDts,
   genPythonClient,
@@ -444,31 +446,30 @@ const SERVERS = {
           additionalProperties: false,
         },
         run(args) {
-          const name = String(args.name || 'captured-api');
-          const entries = args.har?.log?.entries || [];
-          const samples = extractSamples({ log: { entries } });
+          const name = String(args.name || 'captured-api').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+          const entries = Array.isArray(args.har?.log?.entries) ? args.har.log.entries : [];
+          const samples = extractSamples(entries);
           const auth = detectAuth(samples);
           const endpoints = inferEndpoints(samples);
-          const baseOrigin =
-            samples.length > 0 ? new URL(samples[0].url).origin : 'https://api.example.com';
-          const spec = {
-            name,
-            baseUrl: baseOrigin,
-            envPrefix: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
-            auth,
-            endpoints,
+          const mainHost = samples.length > 0 ? new URL(samples[0].url).host : 'api.example.com';
+          const meta = {
+            slug: name,
+            title: mainHost,
+            source: 'capture.har',
+            envPrefix: envPrefixFor(name),
+            ...summarize(endpoints, auth),
           };
           return {
             endpointCount: endpoints.length,
-            detectedAuthType: auth.type,
+            detectedAuthTypes: auth.map((a) => a.type),
             endpoints: endpoints.map((e) => ({
               name: e.name,
               method: e.method,
-              path: e.pathTemplate,
+              path: e.path,
             })),
-            openApiJson: JSON.parse(genOpenApi(spec)),
-            typescriptDts: genDts(spec),
-            pythonClientPreview: genPythonClient(spec).slice(0, 4000),
+            openApiJson: genOpenApi(endpoints, meta),
+            typescriptDts: genDts(endpoints, meta),
+            pythonClientPreview: genPythonClient(endpoints, meta).slice(0, 4000),
           };
         },
       },
