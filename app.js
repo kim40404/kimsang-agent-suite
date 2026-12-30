@@ -2119,6 +2119,7 @@ export const Shot03: React.FC<{ showReference?: boolean }> = () => {
   });
 
   idrBtns.forEach((btn) => {
+    if (btn.tagName === 'A') return;
     btn.addEventListener('click', () => {
       openDanaCheckout(
         btn.getAttribute('data-item') || 'Enterprise Agent Firewall & CI Pack',
