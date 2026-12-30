@@ -1,0 +1,26 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "QA-Anything Audit & Playwright Regression Output",
+  "properties": {
+    "findings": {
+      "type": "string",
+      "title": "Discovered Bug Findings Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "playwrightSpec": {
+      "type": "string",
+      "title": "Synthesized Playwright Regression Test (.spec.ts)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/PLAYWRIGHT_REGRESSION.spec.ts"
+    },
+    "sarifReport": {
+      "type": "string",
+      "title": "SARIF 2.1.0 Security Report",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/QA_REPORT.sarif.json"
+    },
+    "markdownReport": {
+      "type": "string",
+      "title": "Markdown QA Summary Report",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/QA_REPORT.md"
+    }
+  }
+}

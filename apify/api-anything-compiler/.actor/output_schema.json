@@ -1,0 +1,31 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "API-Anything Compiled Artifacts",
+  "properties": {
+    "endpoints": {
+      "type": "string",
+      "title": "Compiled Endpoint Summary",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "openapi": {
+      "type": "string",
+      "title": "OpenAPI 3.1 Specification",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OPENAPI.json"
+    },
+    "typescriptTypes": {
+      "type": "string",
+      "title": "TypeScript SDK Declarations (.d.ts)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/TYPES.d.ts"
+    },
+    "pythonClient": {
+      "type": "string",
+      "title": "Python SDK Client (.py)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/CLIENT.py"
+    },
+    "mcpServer": {
+      "type": "string",
+      "title": "Runnable stdio MCP Server (.mjs)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/MCP_SERVER.mjs"
+    }
+  }
+}
