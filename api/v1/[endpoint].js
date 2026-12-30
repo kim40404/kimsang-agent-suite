@@ -538,8 +538,8 @@ export default async function handler(req, res) {
         });
       }
       if (
-        /<script\b[^>]*>[\s\S]*?(?:alert|prompt|confirm)\s*\(/i.test(html) ||
-        /onerror\s*=\s*["'][^"']*(?:alert|fetch|eval)/i.test(html)
+        /<script\b(?![^>]*application\/ld\+json)[^>]*>(?:(?!<\/script>)[\s\S])*?\b(?:alert|prompt|confirm)\s*\(/i.test(html) ||
+        /<[a-z][^>]*\bonerror\s*=\s*["'][^"']*\b(?:alert|fetch|eval)\b/i.test(html)
       ) {
         findings.push({
           severity: 'critical',
@@ -831,7 +831,10 @@ export default async function handler(req, res) {
       const src = String(body.html || '');
       const url = String(body.url || 'https://example.com');
       const findings = [];
-      if (/<script\b[^>]*>[\s\S]*?(?:alert|prompt|confirm)\s*\(/i.test(src) || /onerror\s*=\s*["'][^"']*(?:alert|fetch|eval)/i.test(src)) {
+      if (
+        /<script\b(?![^>]*application\/ld\+json)[^>]*>(?:(?!<\/script>)[\s\S])*?\b(?:alert|prompt|confirm)\s*\(/i.test(src) ||
+        /<[a-z][^>]*\bonerror\s*=\s*["'][^"']*\b(?:alert|fetch|eval)\b/i.test(src)
+      ) {
         findings.push({ severity: 'critical', category: 'security-xss', message: 'Inline XSS execution vector detected.' });
       }
       if (!/<html\b[^>]*\blang\s*=/i.test(src)) {

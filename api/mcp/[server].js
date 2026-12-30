@@ -133,7 +133,10 @@ function scanMarkdownString(content, filename = 'SKILL.md') {
 function auditHtmlMarkup(html, pageUrl = 'https://example.com') {
   const src = String(html);
   const findings = [];
-  if (/<script\b[^>]*>[\s\S]*?(?:alert|prompt|confirm)\s*\(/i.test(src) || /onerror\s*=\s*["'][^"']*(?:alert|fetch|eval)/i.test(src)) {
+  if (
+    /<script\b(?![^>]*application\/ld\+json)[^>]*>(?:(?!<\/script>)[\s\S])*?\b(?:alert|prompt|confirm)\s*\(/i.test(src) ||
+    /<[a-z][^>]*\bonerror\s*=\s*["'][^"']*\b(?:alert|fetch|eval)\b/i.test(src)
+  ) {
     findings.push({
       severity: 'critical',
       category: 'security-xss',
